@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiny AV2, GPU upscale</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .viewport { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--line);
+                border-radius: 10px; background: #000; cursor: crosshair; }
+    .viewport canvas { border: 0; border-radius: 0; transform-origin: 50% 50%; }
+    .viewport.zoomed canvas { image-rendering: pixelated; }
+    .pane-pick { display: grid; gap: 4px; margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+    .pane-pick select { font: inherit; font-size: 15px; color: var(--fg); background: var(--card);
+                        border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; width: 100%; }
+    table.stats { margin-top: 8px; font-size: 13px; }
+    table.stats td { padding: 6px 12px; }
+    table.stats td:first-child { color: var(--muted); }
+    #error { color: var(--bad); white-space: pre-wrap; }
+    #bench-out { margin-top: 12px; overflow-x: auto; }
+    #bench-out table td, #bench-out table th { white-space: nowrap; }
+    .note { font-size: 13px; color: var(--muted); max-width: 70ch; }
+  </style>
+</head>
+<body>
+  <main class="wide">
+    <h1>Tiny decode, GPU upscale</h1>
+    <p class="sub">Compare the original video with small streams enlarged on the GPU, and with VP9 at full size</p>
+
+    <div class="controls">
+      <label>Clip <select id="clip"></select></label>
+      <label>Bitrate <select id="rate"></select></label>
+      <label>AV2 decoder threads
+        <select id="threads"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select>
+      </label>
+      <label>Zoom
+        <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="psnr" checked> Measure PSNR</label>
+      <button id="play">Play</button>
+      <button id="step">Step</button>
+    </div>
+    <p id="error" hidden></p>
+    <p id="status" class="note" role="status" hidden></p>
+
+    <div class="previews">
+      <figure data-pane="0">
+        <label class="pane-pick">Left <select class="setup"></select></label>
+        <div class="viewport"><canvas width="1280" height="720"></canvas></div>
+        <table class="stats"><tbody></tbody></table>
+      </figure>
+      <figure data-pane="1">
+        <label class="pane-pick">Right <select class="setup"></select></label>
+        <div class="viewport"><canvas width="1280" height="720"></canvas></div>
+        <table class="stats"><tbody></tbody></table>
+      </figure>
+    </div>
+
+    <h2>Timing bench</h2>
+    <p class="note">Decodes every frame of the chosen clip and bitrate as fast as it can, one frame at a time:
+      decode, upload, upscale, draw, then waits for the GPU to finish. Times are per frame.</p>
+    <button id="bench">Run timing bench</button>
+    <div id="bench-out"></div>
+    <p class="note"><a href="CREDITS.md">Credits and licences</a></p>
+  </main>
+  <script type="module" src="tiny.js"></script>
+</body>
+</html>
